@@ -11,12 +11,28 @@
     Comprehensive Appium test suite for Flutter-based trading applications using Accessibility ID locators
     <br />
     <br />
-    <a href="#getting-started">Getting Started</a>
+    <a href="#quick-start">Quick Start</a>
     ·
     <a href="#test-coverage">Test Coverage</a>
     ·
-    <a href="#contributing">Contributing</a>
+    <a href="#troubleshooting">Troubleshooting</a>
   </p>
+</div>
+
+<div align="center">
+
+⚠️ **IMPORTANT FIRST STEP** ⚠️
+
+**Before running any tests, you MUST place your APK file in the project root!**
+
+  ```bash
+  # Copy your APK to the project directory
+  cp /path/to/app-debug.apk .
+  
+  # OR download the provided APK
+  wget https://drive.google.com/file/d/1oOdbLcCfIENo8RBtoKjO0qc7GaZXl1Uj/view?usp=sharing -O app-debug.apk
+  ```
+
 </div>
 
 <!-- TABLE OF CONTENTS -->
@@ -32,10 +48,10 @@
       </ul>
     </li>
     <li>
-      <a href="#getting-started">Getting Started</a>
+      <a href="#quick-start">Quick Start</a>
       <ul>
         <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
+        <li><a href="#setup-instructions">Setup Instructions</a></li>
         <li><a href="#project-structure">Project Structure</a></li>
       </ul>
     </li>
@@ -43,7 +59,6 @@
     <li><a href="#test-coverage">Test Coverage</a></li>
     <li><a href="#locator-strategy">Locator Strategy</a></li>
     <li><a href="#best-practices">Best Practices</a></li>
-    <li><a href="#ci-cd">CI/CD Integration</a></li>
     <li><a href="#troubleshooting">Troubleshooting</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -78,7 +93,7 @@ This project provides a robust Appium automation test suite for Flutter-based mo
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- GETTING STARTED -->
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
@@ -94,47 +109,104 @@ This project provides a robust Appium automation test suite for Flutter-based mo
    ```
 
 3. **Android SDK (for Android testing)**
-    - Android Studio with SDK Platform Tools
-    - Set `ANDROID_HOME` environment variable
+   - Android Studio with SDK Platform Tools
+   - Set `ANDROID_HOME` environment variable
 
 4. **Maven 3.8+**
    ```bash
    mvn --version
    ```
 
-5. **Flutter App APK/IPA**
-    - APK for Android testing
-    - IPA for iOS testing (requires Apple Developer account)
+### Setup Instructions
 
-### Installation
+#### 🔴 **CRITICAL FIRST STEP: Add APK to Project Root**
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/flutter-trading-automation.git
-   cd flutter-trading-automation
-   ```
+**Before running any tests, you MUST place the APK file in the project root directory.**
 
-2. **Place your APK in the project root**
-   ```bash
-   cp /path/to/your/app-debug.apk .
-   ```
+Download the APK from the provided link and place it in your project:
 
-3. **Update APK path in configuration** (if needed)
-    - Option 1: Set environment variable
-      ```bash
-      export APK_PATH="/absolute/path/to/app-debug.apk"
-      ```
-    - Option 2: Place APK in project root as `app-debug.apk`
+```bash
+# Navigate to your project directory
+cd flutter-automation-demo
 
-4. **Install dependencies**
-   ```bash
-   mvn clean compile
-   ```
+# IMPORTANT: Place the APK file in the project root
+# Option 1: Copy from your downloads
+cp ~/Downloads/app-debug.apk .
+
+# Option 2: Download directly (if available)
+# wget https://drive.google.com/file/d/1oOdbLcCfIENo8RBtoKjO0qc7GaZXl1Uj/view?usp=sharing -O app-debug.apk
+
+# Verify the APK exists
+ls -la app-debug.apk
+```
+
+**Expected file structure after adding APK:**
+```
+flutter-automation-demo/
+├── app-debug.apk          # ⚠️ YOU MUST ADD THIS FILE ⚠️
+├── src/
+├── pom.xml
+├── testng.xml
+└── README.md
+```
+
+#### 1. Clone and Setup Project
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/flutter-trading-automation.git
+cd flutter-trading-automation
+
+# ⚠️ IMPORTANT: Add APK to project root (see step above)
+
+# Install dependencies
+mvn clean compile
+```
+
+#### 2. Alternative APK Location Options
+
+If you can't place the APK in the root, use these alternatives:
+
+**Option A: Set environment variable**
+```bash
+export APK_PATH="/full/path/to/your/app-debug.apk"
+mvn clean test
+```
+
+**Option B: Create symlink**
+```bash
+ln -s /full/path/to/your/app-debug.apk app-debug.apk
+```
+
+**Option C: Update pom.xml**
+```xml
+<!-- In pom.xml, add system property -->
+<systemPropertyVariables>
+    <apk.path>/full/path/to/your/app-debug.apk</apk.path>
+</systemPropertyVariables>
+```
+
+#### 3. Verify APK Setup
+
+Run this command to verify your APK is correctly placed:
+```bash
+# Check if APK exists
+if [ -f "app-debug.apk" ]; then
+    echo "✅ APK found: $(pwd)/app-debug.apk"
+    echo "✅ File size: $(du -h app-debug.apk | cut -f1)"
+else
+    echo "❌ ERROR: app-debug.apk not found in $(pwd)"
+    echo "   Please copy your APK to this directory"
+    exit 1
+fi
+```
 
 ### Project Structure
 
+**After adding APK, your project should look like this:**
 ```
-flutter-trading-automation/
+flutter-automation-demo/
+├── app-debug.apk                  # ⚠️ REQUIRED: Flutter app APK
 ├── src/test/java/com/tradingapp/
 │   ├── base/
 │   │   └── BaseTest.java          # Base test setup and teardown
@@ -147,7 +219,6 @@ flutter-trading-automation/
 │       └── TradingFlowTest.java   # Main test suite
 ├── pom.xml                        # Maven dependencies
 ├── testng.xml                     # TestNG configuration
-├── app-debug.apk                  # Flutter app APK
 └── README.md                      # This file
 ```
 
@@ -155,6 +226,14 @@ flutter-trading-automation/
 
 <!-- USAGE EXAMPLES -->
 ## Test Execution
+
+### Before Running Tests
+
+**IMPORTANT**: Ensure you have completed these steps:
+
+1. ✅ **APK placed** in project root (`app-debug.apk`)
+2. ✅ **Appium server** is running
+3. ✅ **Android emulator/device** is connected
 
 ### Start Appium Server
 ```bash
@@ -168,28 +247,30 @@ appium --log-level debug --log-timestamp --local-timezone
 mvn clean test
 ```
 
-### Run Specific Test
+### Run Specific Tests
 ```bash
-# Run debug test only
+# Run debug test only (checks APK and setup)
 mvn test -Dtest=TradingFlowTest#debugWatchlistTest
 
 # Run full trading flow
 mvn test -Dtest=TradingFlowTest#fullTradingFlow
-```
 
-### Run with Verbose Logging
-```bash
+# Run with verbose logging
 mvn test -Dsurefire.printSummary=true -Dtest=TradingFlowTest
 ```
 
 ### Test Execution Flow
 ```
-1. Watchlist Validation
+1. APK Validation
+   ✓ Check app-debug.apk exists in project root
+   ✓ Verify APK is valid and accessible
+
+2. Watchlist Validation
    ✓ Load watchlist screen
    ✓ Verify ≥ 8 instruments (with scrolling)
    ✓ Tap first instrument
 
-2. Order Placement
+3. Order Placement
    ✓ Open order sheet
    ✓ Select BUY side
    ✓ Select MARKET type
@@ -197,17 +278,26 @@ mvn test -Dsurefire.printSummary=true -Dtest=TradingFlowTest
    ✓ Place order
    ✓ Verify success feedback
 
-3. Order Validation
+4. Order Validation
    ✓ Navigate to Orders tab
    ✓ Verify order exists
    ✓ Validate order details (symbol, side, type, quantity, status)
 
-4. Order Modification
+5. Order Modification
    ✓ Tap Modify on latest order
    ✓ Change quantity
    ✓ Save changes
    ✓ Verify quantity updates
 ```
+
+### Common Test Commands
+
+| Command | Purpose |
+|---------|---------|
+| `mvn clean test` | Run all tests |
+| `mvn test -Dtest=TradingFlowTest` | Run specific test class |
+| `mvn test -Dtest=TradingFlowTest#debugWatchlistTest` | Run single test method |
+| `mvn test -Dapk.path=/custom/path/app-debug.apk` | Use custom APK path |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -217,34 +307,38 @@ mvn test -Dsurefire.printSummary=true -Dtest=TradingFlowTest
 
 | Test Case | Description | Severity |
 |-----------|-------------|----------|
+| **APK Setup Validation** | Verify APK exists and is accessible | Critical |
 | **Watchlist Validation** | Verify watchlist loads with minimum instruments | High |
 | **Order Sheet Opening** | Tap instrument opens order placement sheet | High |
 | **BUY MARKET Order** | Place market buy order with quantity validation | Critical |
 | **Order History Validation** | Verify order appears in orders screen with correct details | High |
 | **Order Modification** | Modify existing order quantity | Medium |
-| **Order Cancellation** | Cancel open order | Medium |
 
 ### Validation Points
 
-1. **Watchlist Screen**
-    - Screen loads successfully
-    - Minimum 8 instruments present
-    - Instrument symbols and prices display correctly
-    - Scrolling works for additional instruments
+1. **APK Setup**
+   - `app-debug.apk` exists in project root
+   - APK is readable and valid Android package
+   - Appium can install and launch the app
 
-2. **Order Placement**
-    - Order sheet opens with correct instrument
-    - BUY/SELL selection works
-    - MARKET/LIMIT type selection
-    - Quantity input validation
-    - Order placement success feedback
+2. **Watchlist Screen**
+   - Screen loads successfully
+   - Minimum 8 instruments present
+   - Instrument symbols and prices display correctly
+   - Scrolling works for additional instruments
 
-3. **Order Management**
-    - Order appears in orders list
-    - Correct symbol, side, type, quantity
-    - Status validation (OPEN/PENDING/PLACED)
-    - Modify functionality works
-    - Cancel confirmation dialog
+3. **Order Placement**
+   - Order sheet opens with correct instrument
+   - BUY/SELL selection works
+   - MARKET/LIMIT type selection
+   - Quantity input validation
+   - Order placement success feedback
+
+4. **Order Management**
+   - Order appears in orders list
+   - Correct symbol, side, type, quantity
+   - Status validation (OPEN/PENDING/PLACED)
+   - Modify functionality works
 
 ### Accessibility ID Locators
 
@@ -311,7 +405,17 @@ Semantics(
 
 ## Best Practices
 
-### 1. Deterministic Waits
+### 1. APK Management
+```bash
+# Always verify APK before running tests
+if [ ! -f "app-debug.apk" ]; then
+    echo "❌ ERROR: app-debug.apk not found in $(pwd)"
+    echo "   Please copy the APK to this directory first"
+    exit 1
+fi
+```
+
+### 2. Deterministic Waits
 ```java
 // ✅ Use explicit waits
 wait.until(ExpectedConditions.presenceOfElementLocated(
@@ -321,114 +425,30 @@ wait.until(ExpectedConditions.presenceOfElementLocated(
 Thread.sleep(5000);
 ```
 
-### 2. Page Object Model
+### 3. Page Object Model
 - Each screen has its own Page class
 - Locators centralized in page classes
 - Business logic separated from test steps
 
-### 3. Reusable Helpers
-```java
-public class TradingHelpers {
-    public void placeBuyMarketOrder(String symbol, String quantity) {
-        // Reusable order placement logic
-    }
-    
-    public Map<String, String> getOrderDetails(int index) {
-        // Reusable order data extraction
-    }
-}
-```
-
 ### 4. Comprehensive Logging
 ```java
-System.out.println("✅ Order placed successfully");
-System.out.println("⚠️  Only " + count + " instruments found");
+System.out.println("✅ APK loaded successfully");
+System.out.println("✅ Watchlist screen loaded");
+System.out.println("⚠️  Found " + count + " instruments (expected ≥ 8)");
 System.out.println("❌ Element not found: " + locator);
 ```
 
-### 5. Screenshot on Failure
+### 5. Error Handling for APK Issues
 ```java
-@AfterMethod
-public void captureScreenshotOnFailure(ITestResult result) {
-    if (result.getStatus() == ITestResult.FAILURE) {
-        // Capture screenshot logic
+try {
+    // Test execution
+} catch (Exception e) {
+    if (e.getMessage().contains("app") || e.getMessage().contains("APK")) {
+        System.err.println("❌ APK-related error: " + e.getMessage());
+        System.err.println("💡 Solution: Ensure app-debug.apk is in project root");
     }
+    throw e;
 }
-```
-
-### 6. Retry Mechanism
-```java
-public boolean waitForElementWithRetry(String accessibilityId, int maxRetries) {
-    for (int i = 0; i < maxRetries; i++) {
-        try {
-            WebElement element = driver.findElement(
-                AppiumBy.accessibilityId(accessibilityId));
-            return element.isDisplayed();
-        } catch (Exception e) {
-            Thread.sleep(1000);
-        }
-    }
-    return false;
-}
-```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## CI/CD Integration
-
-### GitHub Actions Workflow
-```yaml
-name: Trading App Tests
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - name: Set up JDK 11
-      uses: actions/setup-java@v3
-      with:
-        java-version: '11'
-        distribution: 'temurin'
-    
-    - name: Start Appium Server
-      run: |
-        npm install -g appium@next
-        appium --log-level info &
-        sleep 10
-    
-    - name: Run Tests
-      run: mvn clean test
-    
-    - name: Upload Test Reports
-      uses: actions/upload-artifact@v3
-      if: always()
-      with:
-        name: test-reports
-        path: target/surefire-reports/
-```
-
-### Docker Configuration
-```dockerfile
-FROM openjdk:11-jdk-slim
-
-# Install dependencies
-RUN apt-get update && apt-get install -y \
-    nodejs \
-    npm \
-    android-sdk \
-    && npm install -g appium@next
-
-# Copy project files
-COPY . /app
-WORKDIR /app
-
-# Run tests
-CMD ["mvn", "clean", "test"]
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -439,40 +459,71 @@ CMD ["mvn", "clean", "test"]
 
 | Issue | Solution |
 |-------|----------|
-| **APK not found** | Place APK in project root or set `APK_PATH` environment variable |
-| **Appium connection failed** | Ensure Appium server is running on `http://127.0.0.1:4723` |
-| **Element not found** | Check Accessibility IDs match Flutter Semantics labels |
-| **Insufficient instruments** | Test handles scrolling; adjust assertion if app has fewer than 8 instruments |
-| **Non-tradable instruments** | Skip NIFTY/BANKNIFTY; use RELIANCE/TCS instead |
-| **Flaky tests** | Increase wait timeouts, add retry logic, verify app state |
+| **❌ APK not found** | **CRITICAL**: Place `app-debug.apk` in project root directory |
+| **❌ "app-debug.apk does not exist"** | Run: `cp /path/to/app-debug.apk .` in project root |
+| **❌ Appium connection failed** | Ensure Appium server is running on `http://127.0.0.1:4723` |
+| **❌ Element not found** | Check Accessibility IDs match Flutter Semantics labels |
+| **⚠️ Insufficient instruments** | Test handles scrolling; adjust assertion if app has fewer than 8 instruments |
+| **⚠️ Non-tradable instruments** | Skip NIFTY/BANKNIFTY; use RELIANCE/TCS instead |
+| **⚠️ Flaky tests** | Increase wait timeouts, add retry logic, verify app state |
+
+Run it with:
+```bash
+chmod +x verify_setup.sh
+./verify_setup.sh
+```
 
 ### Debug Commands
 ```bash
-# Check Appium server
+# 1. Verify APK location
+ls -la app-debug.apk
+
+# 2. Check Appium server
 curl http://127.0.0.1:4723/status
 
-# List connected devices
+# 3. List connected devices
 adb devices
 
-# Check app package
-adb shell pm list packages | grep trading
+# 4. Check app package
+adb shell pm list packages | grep -i trading
 
-# View app logs
+# 5. View app logs for debugging
 adb logcat | grep -i flutter
+
+# 6. Run with debug output
+mvn test -Dtest=TradingFlowTest#debugWatchlistTest -X
 ```
 
-### Test Debug Mode
+### APK Location Solutions
+
+If you're having APK location issues:
+
+**Solution 1: Use absolute path**
+```bash
+export APK_PATH="/Users/yourname/Downloads/app-debug.apk"
+mvn clean test
+```
+
+**Solution 2: Create setup script**
+```bash
+#!/bin/bash
+# setup.sh
+APK_SOURCE="/path/to/your/app-debug.apk"
+PROJECT_ROOT="$(pwd)"
+
+if [ ! -f "$PROJECT_ROOT/app-debug.apk" ]; then
+    echo "Copying APK from $APK_SOURCE to project root..."
+    cp "$APK_SOURCE" "$PROJECT_ROOT/"
+fi
+
+echo "Starting tests..."
+mvn clean test
+```
+
+**Solution 3: Update BaseTest.java** (temporary fix)
 ```java
-@Test
-public void debugEnvironment() {
-    System.out.println("Java Version: " + System.getProperty("java.version"));
-    System.out.println("Current Dir: " + System.getProperty("user.dir"));
-    System.out.println("APK Path: " + System.getenv("APK_PATH"));
-    
-    // Dump page source for debugging
-    String pageSource = driver.getPageSource();
-    System.out.println("Page source length: " + pageSource.length());
-}
+// Change the APK path in BaseTest.java
+String apkPath = "/absolute/path/to/your/app-debug.apk";
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -503,8 +554,6 @@ Contributions are what make the open source community such an amazing place to l
 
 Shashank Sanket - [shashank.sanket1995@gmail.com](mailto:shashank.sanket1995@gmail.com)
 
-Project Link: [https://github.com/shashankshampi/flutter-trading-automation](https://github.com/shashankshampi/flutter-trading-automation)
-
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
@@ -513,3 +562,5 @@ Project Link: [https://github.com/shashankshampi/flutter-trading-automation](htt
 [testng-url]: https://testng.org/
 [maven-url]: https://maven.apache.org/
 [flutter-url]: https://flutter.dev/
+
+</div>
